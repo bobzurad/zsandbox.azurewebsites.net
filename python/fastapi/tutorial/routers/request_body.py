@@ -42,7 +42,7 @@ class User(BaseModel):
 
 # multiple request body models
 @router.put("/body/items-and-user/{item_id}")
-async def update_item(
+async def update_item_with_user(
     item_id: int,  # path parameter
     item: Item,  # model in body
     user: User,  # model in body
