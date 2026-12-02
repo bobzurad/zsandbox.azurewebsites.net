@@ -18,3 +18,9 @@ Note: uv will create a virtual python environment and install python if you don'
 ```
 uv run fastapi dev
 ```
+
+The application is available at http://127.0.0.1:8000
+
+Swagger is available at http://127.0.0.1:8000/docs
+
+Redoc is available at http://127.0.0.1:8000/redoc

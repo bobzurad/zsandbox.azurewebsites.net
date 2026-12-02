@@ -5,6 +5,8 @@ from .routers import query_parameters
 from .routers import query_parameters_filter_model
 from .routers import request_body
 from .routers import model_validation
+from .routers import example_data
+from .routers import data_types
 
 app = FastAPI()
 
@@ -13,6 +15,8 @@ app.include_router(query_parameters.router)
 app.include_router(query_parameters_filter_model.router)
 app.include_router(request_body.router)
 app.include_router(model_validation.router)
+app.include_router(example_data.router)
+app.include_router(data_types.router)
 
 
 @app.get("/")

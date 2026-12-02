@@ -46,6 +46,7 @@ async def update_item_with_user(
     item_id: int,  # path parameter
     item: Item,  # model in body
     user: User,  # model in body
+    q: str | None = None,  # optional singular value in querysting
     importance: Annotated[
         int | None, Body()
     ] = None,  # optional singular value explicity in body
