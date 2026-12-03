@@ -24,3 +24,10 @@ The application is available at http://127.0.0.1:8000
 Swagger is available at http://127.0.0.1:8000/docs
 
 Redoc is available at http://127.0.0.1:8000/redoc
+
+## VS Code Extensions
+
+If you are using VS Code with this project, it is recommended to install the following extensions:
+- Python (ms-python.python)
+- FastAPI Extension (fastapilabs.fastapi-vscode)
+- Black Formatter (ms-python.black-formatter)
