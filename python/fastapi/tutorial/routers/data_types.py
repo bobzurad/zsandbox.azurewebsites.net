@@ -18,8 +18,14 @@ class Item(BaseModel):
     repeat_at: Annotated[time | None, Body()] = None
 
 
-@router.put("/data-types/item/{item_id}")
-async def update_item(item: Item):
-    start_process = item.start_datetime + item.process_after
-    duration = item.end_datetime - item.start_datetime
-    return {**item.model_dump(), "start_process": start_process, "duration": duration}
+class UpdateItemResponseModel(Item):
+    start_process: datetime
+    duration: timedelta
+
+
+@router.put("/data-types/item/{item_id}", response_model=UpdateItemResponseModel)
+async def update_item(item: Item) -> UpdateItemResponseModel:
+    response_model = UpdateItemResponseModel(**item.model_dump())
+    response_model.start_process = item.start_datetime + item.process_after
+    response_model.duration = item.end_datetime - item.start_datetime
+    return response_model
