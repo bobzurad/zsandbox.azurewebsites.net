@@ -34,7 +34,7 @@ class Offer(BaseModel):
 @router.put("/model-validation/items/{item_id}")
 async def update_item(
     item_id: int, item: Annotated[Item, Body(embed=True)]
-):  # embed=True expects that the incoming Item model will have a key of "item"
+):  # embed=True expects that the incoming Item model will wrapped in a JSON object with a key of "item" (ex: "item" { ... })
     results = {"item_id": item_id, "item": item}
     return results
 
