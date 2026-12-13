@@ -3,7 +3,8 @@ import random
 
 from typing import Annotated, Final
 
-from fastapi import APIRouter, Path, Body, Query, Cookie
+from fastapi import APIRouter, Path, Body, Query, Cookie, status
+from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel
 
 router = APIRouter()
@@ -11,7 +12,7 @@ router = APIRouter()
 ITEM_ID_LENGTH: Final[int] = 12
 
 
-class BaseItem(BaseModel):
+class ItemBase(BaseModel):
     name: Annotated[str, Body(min_length=1, max_length=200)]  # required, in body
     description: Annotated[str | None, Body(max_length=1000)] = (
         None  # optional, in body
@@ -24,7 +25,7 @@ class BaseItem(BaseModel):
     ad_id: Annotated[str | None, Cookie()] = None  # not required, in cookie
 
 
-class Item(BaseItem):
+class Item(ItemBase):
     # model properties
     item_id: Annotated[
         str, Body(min_length=ITEM_ID_LENGTH, max_length=ITEM_ID_LENGTH)
@@ -79,33 +80,52 @@ async def get_items() -> set[Item]:
 
 # REST: create item
 @router.post("/main/create_item/")
-async def create_item(base_item: BaseItem) -> Item:
-    new_item = Item(item_id=generate_item_id(), **base_item.model_dump())
+async def create_item(item_base: ItemBase) -> Item:
+    new_item = Item(item_id=generate_item_id(), **item_base.model_dump())
     items.add(new_item)
     return new_item
 
 
 # REST: update item
-@router.put("/main/update_item/{item_id}")
-async def update_item(updated_item: Item) -> Item | str:
+# specify response_model in method decorator so documentation gets generated properly
+@router.put("/main/update_item/{item_id}", response_model=Item)
+async def update_item(
+    item_id: Annotated[
+        str, Path()
+    ],  # item_id path parameter is not used, we're just showing how you can send item_id in the path as well as in Item
+    updated_item: Item,
+) -> JSONResponse:  # actual response model
     item = get_item(updated_item.item_id)
     if item:
         items.remove(item)
         items.add(updated_item)
-        return updated_item
+        return JSONResponse(
+            content=updated_item.model_dump()
+        )  # status_code default is 200
     else:
-        # TODO: don't return str. instead throw an "item not found" error response
-        return "item id " + str(updated_item.item_id) + " was not found"
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content="item id " + str(updated_item.item_id) + " was not found",
+        )
 
 
 # REST: delete item
 @router.delete("/main/delete_item/{item_id}")
 async def delete_item(
     item_id: Annotated[str, Path(min_length=ITEM_ID_LENGTH, max_length=ITEM_ID_LENGTH)],
-) -> str:
+    skip: Annotated[bool, Query()] = False,
+) -> (
+    Response
+):  # specify Response as return type because it is the base class of JSONResponse
+    if skip:
+        return JSONResponse(content="operation skipped. nothing was deleted")
+
     item = get_item(item_id)
     if item:
         items.remove(item)
-        return "item id " + str(item_id) + " deleted"
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
-        return "item id " + str(item_id) + " was not found"
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content="item id " + str(item_id) + " was not found",
+        )
