@@ -31,3 +31,7 @@ If you are using VS Code with this project, it is recommended to install the fol
 - Python (ms-python.python)
 - FastAPI Extension (fastapilabs.fastapi-vscode)
 - Black Formatter (ms-python.black-formatter)
+
+## Claude Skills
+
+This project uses [Library Skills](https://library-skills.io/use/) for Claude Code, and was setup using the instructions [here](https://fastapi.tiangolo.com/ai-development/)

@@ -2,6 +2,7 @@
 name = "tutorial"
 version = "0.1.0"
 requires-python = ">=3.14"
+[tool.fastapi]
 entrypoint = "main:app"
 dependencies = [
     "email-validator>=2.4.0",
