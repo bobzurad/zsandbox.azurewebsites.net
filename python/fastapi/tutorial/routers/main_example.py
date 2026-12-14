@@ -1,7 +1,7 @@
 import string
 import random
 
-from typing import Annotated, Final
+from typing import Annotated, Final, NoReturn
 
 from fastapi import APIRouter, Path, Query, Cookie, status, HTTPException
 from fastapi.responses import Response, JSONResponse
@@ -53,7 +53,7 @@ def get_item(item_id: str) -> Item | None:
 
 
 # function to raise exception when item_id is not found
-def raise_item_id_not_found_exception(item_id: str):
+def raise_item_id_not_found_exception(item_id: str) -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
         detail="item id " + str(item_id) + " was not found",
@@ -90,10 +90,8 @@ async def create_item(item_base: ItemBase) -> Item:
 
 
 # REST: update item
-# specify response_model in method decorator so documentation gets generated properly
 @router.put(
     "/item/{item_id}",
-    response_model=Item,
     responses={
         200: {},
         404: {"description": "item_id not found"},
@@ -101,11 +99,9 @@ async def create_item(item_base: ItemBase) -> Item:
     },
 )
 async def update_item(
-    item_id: Annotated[
-        str, Path()
-    ],  # item_id path parameter is not used, we're just showing how you can send item_id in the path as well as in Item
+    item_id: Annotated[str, Path()],
     updated_item: Item,
-) -> Response:  # actual response model
+) -> Item:
     # check for mismatched item_id
     if item_id != updated_item.item_id:
         raise HTTPException(
@@ -115,15 +111,12 @@ async def update_item(
         )
 
     item = get_item(updated_item.item_id)
-    if item == None:
+    if item is None:
         raise_item_id_not_found_exception(item_id)
-        return Response()
     else:
         items.remove(item)
         items.add(updated_item)
-        return JSONResponse(
-            content=updated_item.model_dump(mode="json")
-        )  # status_code default is 200
+        return updated_item
 
 
 # REST: delete item
@@ -138,7 +131,9 @@ async def delete_item(
     Response
 ):  # specify Response as return type because it is the base class of JSONResponse
     if skip:
-        return JSONResponse(content="operation skipped. nothing was deleted")
+        return JSONResponse(
+            content={"detail": "operation skipped. nothing was deleted"}
+        )
 
     item = get_item(item_id)
     if item:
@@ -146,17 +141,18 @@ async def delete_item(
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     else:
         raise_item_id_not_found_exception(item_id)
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # REST: apply advertising id
-@router.get("/apply_ad_id/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+# status_code in method decorator documents that 204 is returned
+@router.put("/item/{item_id}/ad_id", status_code=status.HTTP_204_NO_CONTENT)
 async def apply_ad_id(
     item_id: Annotated[str, Path()], ad_id: Annotated[str, Cookie()]
 ) -> Response:
     item = get_item(item_id)
     if item is None:
         raise_item_id_not_found_exception(item_id)
-        return Response()
+
     item.ad_id = ad_id
-    return Response()
+    # explictly return 204 because default is 200
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
